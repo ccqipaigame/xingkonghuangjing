@@ -23,19 +23,17 @@ struct ContentView: View {
 
     private var diagnostics: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(viewModel.status)
-                .font(.headline)
-
-            ForEach(viewModel.summaries) { tensor in
-                Text(
-                    "\(tensor.name)  \(shapeText(tensor.shape))  " +
-                    "[\(tensor.minimum, specifier: "%.3f"), " +
-                    "\(tensor.maximum, specifier: "%.3f")]"
-                )
-                .font(.system(.caption, design: .monospaced))
+            HStack {
+                Text(viewModel.status).font(.headline)
+                Spacer()
+                Text("\(viewModel.sequence.count)/54")
+                    .font(.system(.headline, design: .monospaced))
             }
 
-            Text("黄色区域为第一版中心裁剪范围")
+            sequenceStrip
+            controlButtons
+
+            Text(tensorStatus)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -43,6 +41,47 @@ struct ContentView: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var sequenceStrip: some View {
+        ScrollView(.horizontal, showsIndicators: true) {
+            HStack(spacing: 8) {
+                if viewModel.sequence.isEmpty {
+                    Text("弹洗后，确认两帧的牌会依次出现在这里")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(Array(viewModel.sequence.enumerated()), id: \.element.id) { item in
+                    VStack(spacing: 2) {
+                        Text("\(item.offset + 1)").font(.caption2)
+                        Text(item.element.displayName).font(.headline)
+                        Text(item.element.internalCode).font(.caption2)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
+                }
+            }
+        }
+        .frame(height: 62)
+    }
+
+    private var controlButtons: some View {
+        HStack {
+            Button(viewModel.isPaused ? "继续" : "暂停") { viewModel.togglePause() }
+            Button("撤销") { viewModel.undoLastCard() }
+                .disabled(viewModel.sequence.isEmpty)
+            Button("反转") { viewModel.reverseSequence() }
+                .disabled(viewModel.sequence.count < 2)
+            Button("清空", role: .destructive) { viewModel.clearSequence() }
+                .disabled(viewModel.sequence.isEmpty)
+        }
+        .buttonStyle(.bordered)
+    }
+
+    private var tensorStatus: String {
+        viewModel.summaries.map {
+            "\($0.name):\(shapeText($0.shape))"
+        }.joined(separator: "  ")
     }
 
     private func shapeText(_ shape: [Int]) -> String {

@@ -8,10 +8,13 @@ final class RecognitionViewModel: ObservableObject {
     @Published private(set) var status = "正在加载模型…"
     @Published private(set) var summaries: [TensorSummary] = []
     @Published private(set) var detections: [CardDetection] = []
+    @Published private(set) var sequence: [SequenceCard] = []
+    @Published private(set) var isPaused = false
 
     private let inferenceQueue = DispatchQueue(label: "stage.model.inference")
     private let stateLock = NSLock()
     private var detector: CoreMLCardModel?
+    private var sequenceTracker = SequenceTracker()
     private var frameNumber = 0
     private var inferenceInFlight = false
 
@@ -50,9 +53,15 @@ final class RecognitionViewModel: ObservableObject {
             do {
                 let prediction = try detector.predict(pixelBuffer: buffer)
                 DispatchQueue.main.async {
-                    self?.summaries = prediction.summaries
-                    self?.detections = prediction.detections
-                    self?.status = "检测到 \(prediction.detections.count) 个候选字角"
+                    guard let self else { return }
+                    summaries = prediction.summaries
+                    detections = prediction.detections
+                    if !isPaused {
+                        sequence = sequenceTracker.ingest(prediction.detections)
+                    }
+                    status = isPaused
+                        ? "已暂停记录，仍显示实时检测"
+                        : "已记录 \(sequence.count) 张，当前候选 \(detections.count) 个"
                 }
             } catch {
                 DispatchQueue.main.async {
@@ -66,5 +75,24 @@ final class RecognitionViewModel: ObservableObject {
         stateLock.lock()
         inferenceInFlight = false
         stateLock.unlock()
+    }
+
+    func togglePause() {
+        isPaused.toggle()
+    }
+
+    func clearSequence() {
+        sequenceTracker.clear()
+        sequence = []
+    }
+
+    func undoLastCard() {
+        sequenceTracker.removeLast()
+        sequence = sequenceTracker.cards
+    }
+
+    func reverseSequence() {
+        sequenceTracker.reverse()
+        sequence = sequenceTracker.cards
     }
 }
