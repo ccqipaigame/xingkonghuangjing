@@ -1,0 +1,386 @@
+{
+  "status": "candidate",
+  "warning": "顺序来自主程序内连续硬编码表，尚未用真实模型推理逐类验证；模型检测头保留80个类别槽。",
+  "class_count_in_app_map": 54,
+  "detector_class_slots": 80,
+  "classes": [
+    {
+      "candidate_index": 0,
+      "internal_code": "1A",
+      "display_name": "黑A",
+      "suit": "黑桃",
+      "rank": "A"
+    },
+    {
+      "candidate_index": 1,
+      "internal_code": "2A",
+      "display_name": "黑2",
+      "suit": "黑桃",
+      "rank": "2"
+    },
+    {
+      "candidate_index": 2,
+      "internal_code": "3A",
+      "display_name": "黑3",
+      "suit": "黑桃",
+      "rank": "3"
+    },
+    {
+      "candidate_index": 3,
+      "internal_code": "4A",
+      "display_name": "黑4",
+      "suit": "黑桃",
+      "rank": "4"
+    },
+    {
+      "candidate_index": 4,
+      "internal_code": "5A",
+      "display_name": "黑5",
+      "suit": "黑桃",
+      "rank": "5"
+    },
+    {
+      "candidate_index": 5,
+      "internal_code": "6A",
+      "display_name": "黑6",
+      "suit": "黑桃",
+      "rank": "6"
+    },
+    {
+      "candidate_index": 6,
+      "internal_code": "7A",
+      "display_name": "黑7",
+      "suit": "黑桃",
+      "rank": "7"
+    },
+    {
+      "candidate_index": 7,
+      "internal_code": "8A",
+      "display_name": "黑8",
+      "suit": "黑桃",
+      "rank": "8"
+    },
+    {
+      "candidate_index": 8,
+      "internal_code": "9A",
+      "display_name": "黑9",
+      "suit": "黑桃",
+      "rank": "9"
+    },
+    {
+      "candidate_index": 9,
+      "internal_code": "10A",
+      "display_name": "黑10",
+      "suit": "黑桃",
+      "rank": "10"
+    },
+    {
+      "candidate_index": 10,
+      "internal_code": "JA",
+      "display_name": "黑沟",
+      "suit": "黑桃",
+      "rank": "J"
+    },
+    {
+      "candidate_index": 11,
+      "internal_code": "QA",
+      "display_name": "黑圈",
+      "suit": "黑桃",
+      "rank": "Q"
+    },
+    {
+      "candidate_index": 12,
+      "internal_code": "KA",
+      "display_name": "黑K",
+      "suit": "黑桃",
+      "rank": "K"
+    },
+    {
+      "candidate_index": 13,
+      "internal_code": "1B",
+      "display_name": "红A",
+      "suit": "红桃",
+      "rank": "A"
+    },
+    {
+      "candidate_index": 14,
+      "internal_code": "2B",
+      "display_name": "红2",
+      "suit": "红桃",
+      "rank": "2"
+    },
+    {
+      "candidate_index": 15,
+      "internal_code": "3B",
+      "display_name": "红3",
+      "suit": "红桃",
+      "rank": "3"
+    },
+    {
+      "candidate_index": 16,
+      "internal_code": "4B",
+      "display_name": "红4",
+      "suit": "红桃",
+      "rank": "4"
+    },
+    {
+      "candidate_index": 17,
+      "internal_code": "5B",
+      "display_name": "红5",
+      "suit": "红桃",
+      "rank": "5"
+    },
+    {
+      "candidate_index": 18,
+      "internal_code": "6B",
+      "display_name": "红6",
+      "suit": "红桃",
+      "rank": "6"
+    },
+    {
+      "candidate_index": 19,
+      "internal_code": "7B",
+      "display_name": "红7",
+      "suit": "红桃",
+      "rank": "7"
+    },
+    {
+      "candidate_index": 20,
+      "internal_code": "8B",
+      "display_name": "红8",
+      "suit": "红桃",
+      "rank": "8"
+    },
+    {
+      "candidate_index": 21,
+      "internal_code": "9B",
+      "display_name": "红9",
+      "suit": "红桃",
+      "rank": "9"
+    },
+    {
+      "candidate_index": 22,
+      "internal_code": "10B",
+      "display_name": "红10",
+      "suit": "红桃",
+      "rank": "10"
+    },
+    {
+      "candidate_index": 23,
+      "internal_code": "JB",
+      "display_name": "红沟",
+      "suit": "红桃",
+      "rank": "J"
+    },
+    {
+      "candidate_index": 24,
+      "internal_code": "QB",
+      "display_name": "红圈",
+      "suit": "红桃",
+      "rank": "Q"
+    },
+    {
+      "candidate_index": 25,
+      "internal_code": "KB",
+      "display_name": "红K",
+      "suit": "红桃",
+      "rank": "K"
+    },
+    {
+      "candidate_index": 26,
+      "internal_code": "1C",
+      "display_name": "梅A",
+      "suit": "梅花",
+      "rank": "A"
+    },
+    {
+      "candidate_index": 27,
+      "internal_code": "2C",
+      "display_name": "梅2",
+      "suit": "梅花",
+      "rank": "2"
+    },
+    {
+      "candidate_index": 28,
+      "internal_code": "3C",
+      "display_name": "梅3",
+      "suit": "梅花",
+      "rank": "3"
+    },
+    {
+      "candidate_index": 29,
+      "internal_code": "4C",
+      "display_name": "梅4",
+      "suit": "梅花",
+      "rank": "4"
+    },
+    {
+      "candidate_index": 30,
+      "internal_code": "5C",
+      "display_name": "梅5",
+      "suit": "梅花",
+      "rank": "5"
+    },
+    {
+      "candidate_index": 31,
+      "internal_code": "6C",
+      "display_name": "梅6",
+      "suit": "梅花",
+      "rank": "6"
+    },
+    {
+      "candidate_index": 32,
+      "internal_code": "7C",
+      "display_name": "梅7",
+      "suit": "梅花",
+      "rank": "7"
+    },
+    {
+      "candidate_index": 33,
+      "internal_code": "8C",
+      "display_name": "梅8",
+      "suit": "梅花",
+      "rank": "8"
+    },
+    {
+      "candidate_index": 34,
+      "internal_code": "9C",
+      "display_name": "梅9",
+      "suit": "梅花",
+      "rank": "9"
+    },
+    {
+      "candidate_index": 35,
+      "internal_code": "10C",
+      "display_name": "梅10",
+      "suit": "梅花",
+      "rank": "10"
+    },
+    {
+      "candidate_index": 36,
+      "internal_code": "JC",
+      "display_name": "梅沟",
+      "suit": "梅花",
+      "rank": "J"
+    },
+    {
+      "candidate_index": 37,
+      "internal_code": "QC",
+      "display_name": "梅圈",
+      "suit": "梅花",
+      "rank": "Q"
+    },
+    {
+      "candidate_index": 38,
+      "internal_code": "KC",
+      "display_name": "梅K",
+      "suit": "梅花",
+      "rank": "K"
+    },
+    {
+      "candidate_index": 39,
+      "internal_code": "1D",
+      "display_name": "方A",
+      "suit": "方块",
+      "rank": "A"
+    },
+    {
+      "candidate_index": 40,
+      "internal_code": "2D",
+      "display_name": "方2",
+      "suit": "方块",
+      "rank": "2"
+    },
+    {
+      "candidate_index": 41,
+      "internal_code": "3D",
+      "display_name": "方3",
+      "suit": "方块",
+      "rank": "3"
+    },
+    {
+      "candidate_index": 42,
+      "internal_code": "4D",
+      "display_name": "方4",
+      "suit": "方块",
+      "rank": "4"
+    },
+    {
+      "candidate_index": 43,
+      "internal_code": "5D",
+      "display_name": "方5",
+      "suit": "方块",
+      "rank": "5"
+    },
+    {
+      "candidate_index": 44,
+      "internal_code": "6D",
+      "display_name": "方6",
+      "suit": "方块",
+      "rank": "6"
+    },
+    {
+      "candidate_index": 45,
+      "internal_code": "7D",
+      "display_name": "方7",
+      "suit": "方块",
+      "rank": "7"
+    },
+    {
+      "candidate_index": 46,
+      "internal_code": "8D",
+      "display_name": "方8",
+      "suit": "方块",
+      "rank": "8"
+    },
+    {
+      "candidate_index": 47,
+      "internal_code": "9D",
+      "display_name": "方9",
+      "suit": "方块",
+      "rank": "9"
+    },
+    {
+      "candidate_index": 48,
+      "internal_code": "10D",
+      "display_name": "方10",
+      "suit": "方块",
+      "rank": "10"
+    },
+    {
+      "candidate_index": 49,
+      "internal_code": "JD",
+      "display_name": "方沟",
+      "suit": "方块",
+      "rank": "J"
+    },
+    {
+      "candidate_index": 50,
+      "internal_code": "QD",
+      "display_name": "方圈",
+      "suit": "方块",
+      "rank": "Q"
+    },
+    {
+      "candidate_index": 51,
+      "internal_code": "KD",
+      "display_name": "方K",
+      "suit": "方块",
+      "rank": "K"
+    },
+    {
+      "candidate_index": 52,
+      "internal_code": "WA",
+      "display_name": "小王",
+      "suit": "王",
+      "rank": "Joker-Small"
+    },
+    {
+      "candidate_index": 53,
+      "internal_code": "WB",
+      "display_name": "大王",
+      "suit": "王",
+      "rank": "Joker-Big"
+    }
+  ]
+}

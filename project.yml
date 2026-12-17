@@ -1,0 +1,24 @@
+name: StarShowStage
+options:
+  bundleIdPrefix: com.local
+  deploymentTarget:
+    iOS: "15.6"
+settings:
+  base:
+    SWIFT_VERSION: 5.9
+targets:
+  StarShowStage:
+    type: application
+    platform: iOS
+    sources:
+      - path: StarShowStage
+    resources:
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.StarShowStage
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: 舞台识牌测试
+        INFOPLIST_KEY_NSCameraUsageDescription: 用于识别舞台道具牌的正面字角
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic

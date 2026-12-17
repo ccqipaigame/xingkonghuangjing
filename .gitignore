@@ -1,0 +1,10 @@
+# Xcode user and build output
+.DS_Store
+DerivedData/
+build/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcuserstate
+
+# Third-party compiled model weights are local-only
+Resources/Models/*.mlmodelc/

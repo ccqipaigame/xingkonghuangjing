@@ -1,0 +1,70 @@
+import Combine
+import CoreVideo
+import Foundation
+
+final class RecognitionViewModel: ObservableObject {
+    let camera = CameraService()
+
+    @Published private(set) var status = "正在加载模型…"
+    @Published private(set) var summaries: [TensorSummary] = []
+    @Published private(set) var detections: [CardDetection] = []
+
+    private let inferenceQueue = DispatchQueue(label: "stage.model.inference")
+    private let stateLock = NSLock()
+    private var detector: CoreMLCardModel?
+    private var frameNumber = 0
+    private var inferenceInFlight = false
+
+    init() {
+        do {
+            detector = try CoreMLCardModel()
+            status = "ALLM 已加载，等待摄像头画面"
+        } catch {
+            status = "模型加载失败：\(error)"
+        }
+
+        camera.onFrame = { [weak self] buffer in
+            self?.consume(buffer)
+        }
+    }
+
+    func start() {
+        guard detector != nil else { return }
+        camera.start()
+    }
+
+    func stop() {
+        camera.stop()
+    }
+
+    private func consume(_ buffer: CVPixelBuffer) {
+        stateLock.lock()
+        frameNumber += 1
+        let shouldRun = frameNumber.isMultiple(of: 4) && !inferenceInFlight
+        if shouldRun { inferenceInFlight = true }
+        stateLock.unlock()
+        guard shouldRun, let detector else { return }
+
+        inferenceQueue.async { [weak self] in
+            defer { self?.finishInference() }
+            do {
+                let prediction = try detector.predict(pixelBuffer: buffer)
+                DispatchQueue.main.async {
+                    self?.summaries = prediction.summaries
+                    self?.detections = prediction.detections
+                    self?.status = "检测到 \(prediction.detections.count) 个候选字角"
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self?.status = "推理失败：\(error)"
+                }
+            }
+        }
+    }
+
+    private func finishInference() {
+        stateLock.lock()
+        inferenceInFlight = false
+        stateLock.unlock()
+    }
+}
