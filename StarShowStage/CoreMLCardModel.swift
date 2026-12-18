@@ -15,6 +15,7 @@ struct TensorSummary: Identifiable {
 struct ModelPrediction {
     let summaries: [TensorSummary]
     let detections: [CardDetection]
+    let rawHits: [RawHit]
 }
 
 final class CoreMLCardModel {
@@ -105,7 +106,8 @@ final class CoreMLCardModel {
         }
         return ModelPrediction(
             summaries: summaries,
-            detections: decoder.decode(outputs: arrays, settings: settings)
+            detections: decoder.decode(outputs: arrays, settings: settings),
+            rawHits: decoder.rawTop(outputs: arrays)
         )
     }
 

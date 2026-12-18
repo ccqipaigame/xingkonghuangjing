@@ -16,6 +16,48 @@ struct YOLODecoder {
         self.labels = labels
     }
 
+    /// Top raw detections without card mapping, to inspect model behaviour.
+    func rawTop(
+        outputs: [String: MLMultiArray],
+        count: Int = 3
+    ) -> [RawHit] {
+        var hits: [RawHit] = []
+        for (_, array) in outputs where array.shape.count == 4 {
+            let channels = array.shape[1].intValue
+            let gridHeight = array.shape[2].intValue
+            let gridWidth = array.shape[3].intValue
+            let strides = array.strides.map(\.intValue)
+            let valuesPerAnchor = 85
+            let anchorCount = max(1, channels / valuesPerAnchor)
+            for anchorSlot in 0..<anchorCount {
+                let base = anchorSlot * valuesPerAnchor
+                for y in 0..<gridHeight {
+                    for x in 0..<gridWidth {
+                        let obj = sigmoid(value(array, strides: strides, base + 4, y, x))
+                        var bestClass = 0
+                        var bestProb = 0.0
+                        for c in 0..<80 {
+                            let p = sigmoid(value(
+                                array, strides: strides, base + 5 + c, y, x
+                            ))
+                            if p > bestProb { bestProb = p; bestClass = c }
+                        }
+                        hits.append(RawHit(
+                            grid: "\(gridWidth)x\(gridHeight)",
+                            classIndex: bestClass,
+                            objectness: obj,
+                            classProb: bestProb
+                        ))
+                    }
+                }
+            }
+        }
+        return Array(
+            hits.sorted { $0.objectness * $0.classProb > $1.objectness * $1.classProb }
+                .prefix(count)
+        )
+    }
+
     func decode(
         outputs: [String: MLMultiArray],
         settings: DecoderSettings

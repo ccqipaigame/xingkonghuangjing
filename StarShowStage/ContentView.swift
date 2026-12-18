@@ -111,6 +111,12 @@ struct ContentView: View {
             sequenceStrip
             controlButtons
 
+            Text("原始输出（调试）")
+                .font(.caption).foregroundStyle(.secondary)
+            Text(viewModel.rawText)
+                .font(.system(.caption2, design: .monospaced))
+                .foregroundStyle(.yellow)
+
             Text(tensorStatus)
                 .font(.caption)
                 .foregroundStyle(.secondary)

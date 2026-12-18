@@ -10,6 +10,15 @@ struct CardDetection: Identifiable {
     let normalizedRect: CGRect
 }
 
+/// Raw, unmapped top detection straight from the model, for diagnosing what
+/// the model actually predicts (e.g. generic objects vs card faces).
+struct RawHit {
+    let grid: String
+    let classIndex: Int
+    let objectness: Double
+    let classProb: Double
+}
+
 struct CardLabel: Decodable {
     let candidateIndex: Int
     let internalCode: String

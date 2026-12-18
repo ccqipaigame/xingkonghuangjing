@@ -8,6 +8,7 @@ final class RecognitionViewModel: ObservableObject {
     @Published private(set) var status = "正在加载模型…"
     @Published private(set) var summaries: [TensorSummary] = []
     @Published private(set) var detections: [CardDetection] = []
+    @Published private(set) var rawText = "—"
     @Published private(set) var sequence: [SequenceCard] = []
     @Published private(set) var isPaused = false
     @Published var settings = DecoderSettings() {
@@ -71,6 +72,11 @@ final class RecognitionViewModel: ObservableObject {
                     guard let self else { return }
                     self.summaries = prediction.summaries
                     self.detections = prediction.detections
+                    self.rawText = prediction.rawHits.map {
+                        "\($0.grid) #\($0.classIndex) "
+                            + "obj\(String(format: "%.2f", $0.objectness)) "
+                            + "cls\(String(format: "%.2f", $0.classProb))"
+                    }.joined(separator: "\n")
                     if !self.isPaused {
                         self.sequence = self.sequenceTracker.ingest(
                             prediction.detections,
