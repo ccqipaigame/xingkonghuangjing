@@ -46,21 +46,27 @@
 - `YOLODecoder.swift` / `YOLODecoder+Math.swift`：双尺度 YOLO 解码、sigmoid、box 还原、strides 取值
 - `DetectionNMS.swift`：同类别 NMS
 - `CardDetection.swift`：检测结构 + `candidate_class_map.json` 加载
+- `DecoderSettings.swift`：运行时可调解码参数结构
 - `SequenceTracker.swift`：连续帧确认 + 整副牌去重
 - `RecognitionViewModel.swift`：帧节流（每 4 帧推理一次）、串联推理与牌序、暂停/清空/撤销/反转
 - `ContentView.swift`：预览、黄色 ROI、检测框叠加、牌序条、控制按钮、张量状态
 - `project.yml`：XcodeGen 配置（iOS 15.6+，bundle id `com.local.StarShowStage`，相机权限文案）
 - `Resources/candidate_class_map.json`：54 牌映射（已入库）
 
-## 五、当前关键参数（均为“临时值，待真机校准”）
+## 五、当前关键参数
 
-- 置信度阈值：`0.30`（`YOLODecoder.scoreThreshold`）
-- NMS IoU：`0.45`（`YOLODecoder.iouThreshold`）
-- anchors：YOLOv4-tiny 标准 6 组（`10,14 / 23,27 / 37,58 / 81,82 / 135,169 / 344,319`）
-- anchor mask：粗格 `6×6`→`[3,4,5]`；细格 `12×12`→`[1,2,3]`
+运行时可调（App 内右上角滑块面板，见 `DecoderSettings`，默认值如下）：
+- 置信度阈值：`0.30`
+- NMS IoU：`0.45`
 - `scaleXY`：`1.05`
+- 细格 `12×12` anchor mask：开关控制 `[1,2,3]`（默认）或 `[0,1,2]`
+- 推理帧间隔：每 `4` 帧一次
+- 面板可一键“恢复默认值”；真机即调即看，无需重编译。
+
+代码内固定（改动需重新构建）：
+- anchors：YOLOv4-tiny 标准 6 组（`10,14 / 23,27 / 37,58 / 81,82 / 135,169 / 344,319`）
+- 粗格 `6×6` anchor mask：`[3,4,5]`
 - anchor 归一化基准：`/416.0`
-- 帧节流：每 4 帧推理一次（`RecognitionViewModel.consume`）
 - 牌序确认：同一牌连续 `requiredHits=2` 帧写入；`resetAfterMissingFrames=2`；整副牌内同牌面只记一次
 
 ## 六、已验证 / 未决
@@ -71,7 +77,7 @@
 - 候选 anchor 能产生有效检测，54 类映射基本可用
 
 未决 / 需真机校准（按优先级）：
-1. anchor mask：细格当前用 `[1,2,3]`，YOLOv3/v4-tiny 惯例常为 `[0,1,2]`；若小字角漏检/框偏，优先试这个。
+1. anchor mask：细格默认 `[1,2,3]`，YOLOv3/v4-tiny 惯例常为 `[0,1,2]`；若小字角漏检/框偏，用面板开关现场切换对比。
 2. 整副牌弹洗的漏牌率、重复率、顺序正确率尚未量化。
 3. 牌序目前只取每帧置信度最高的 1 张；快速弹洗同一帧多张牌时可能丢牌。
 4. 预览 ROI（`0.62` 宽、`0.42` 高）与模型“整帧中心正方形裁剪”并非严格几何对齐，检测框位置是近似。

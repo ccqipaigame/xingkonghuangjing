@@ -10,9 +10,17 @@ final class RecognitionViewModel: ObservableObject {
     @Published private(set) var detections: [CardDetection] = []
     @Published private(set) var sequence: [SequenceCard] = []
     @Published private(set) var isPaused = false
+    @Published var settings = DecoderSettings() {
+        didSet {
+            stateLock.lock()
+            lockedSettings = settings
+            stateLock.unlock()
+        }
+    }
 
     private let inferenceQueue = DispatchQueue(label: "stage.model.inference")
     private let stateLock = NSLock()
+    private var lockedSettings = DecoderSettings()
     private var detector: CoreMLCardModel?
     private var sequenceTracker = SequenceTracker()
     private var frameNumber = 0
@@ -43,7 +51,9 @@ final class RecognitionViewModel: ObservableObject {
     private func consume(_ buffer: CVPixelBuffer) {
         stateLock.lock()
         frameNumber += 1
-        let shouldRun = frameNumber.isMultiple(of: 4) && !inferenceInFlight
+        let snapshot = lockedSettings
+        let stride = max(1, snapshot.frameStride)
+        let shouldRun = frameNumber % stride == 0 && !inferenceInFlight
         if shouldRun { inferenceInFlight = true }
         stateLock.unlock()
         guard shouldRun, let detector else { return }
@@ -51,7 +61,9 @@ final class RecognitionViewModel: ObservableObject {
         inferenceQueue.async { [weak self] in
             defer { self?.finishInference() }
             do {
-                let prediction = try detector.predict(pixelBuffer: buffer)
+                let prediction = try detector.predict(
+                    pixelBuffer: buffer, settings: snapshot
+                )
                 DispatchQueue.main.async {
                     guard let self else { return }
                     summaries = prediction.summaries

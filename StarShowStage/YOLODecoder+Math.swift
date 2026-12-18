@@ -11,7 +11,8 @@ extension YOLODecoder {
         y: Int,
         gridWidth: Int,
         gridHeight: Int,
-        anchor: CGSize
+        anchor: CGSize,
+        scaleXY: Double
     ) -> CGRect {
         let offset = (scaleXY - 1) / 2
         let centerX = CGFloat((

@@ -4,12 +4,9 @@ import Foundation
 
 struct YOLODecoder {
     private let labels: [CardLabel]
-    private let scoreThreshold = 0.30
-    private let iouThreshold = 0.45
-    let scaleXY = 1.05
 
     // Provisional YOLOv4-tiny anchors, scaled from the 416 reference size.
-    private let anchors: [CGSize] = [
+    let anchors: [CGSize] = [
         .init(width: 10, height: 14), .init(width: 23, height: 27),
         .init(width: 37, height: 58), .init(width: 81, height: 82),
         .init(width: 135, height: 169), .init(width: 344, height: 319)
@@ -19,22 +16,31 @@ struct YOLODecoder {
         self.labels = labels
     }
 
-    func decode(outputs: [String: MLMultiArray]) -> [CardDetection] {
+    func decode(
+        outputs: [String: MLMultiArray],
+        settings: DecoderSettings
+    ) -> [CardDetection] {
         var detections: [CardDetection] = []
         for (_, array) in outputs {
             guard array.shape.count == 4 else { continue }
             let gridHeight = array.shape[2].intValue
             let gridWidth = array.shape[3].intValue
-            let mask = gridWidth <= 6 ? [3, 4, 5] : [1, 2, 3]
+            let mask: [Int]
+            if gridWidth <= 6 {
+                mask = [3, 4, 5]
+            } else {
+                mask = settings.useZeroBasedFineMask ? [0, 1, 2] : [1, 2, 3]
+            }
             detections += decode(
                 array: array,
                 gridWidth: gridWidth,
                 gridHeight: gridHeight,
-                anchorMask: mask
+                anchorMask: mask,
+                settings: settings
             )
         }
         return DetectionNMS.apply(
-            detections, iouThreshold: iouThreshold, limit: 54
+            detections, iouThreshold: settings.iouThreshold, limit: 54
         )
     }
 
@@ -42,7 +48,8 @@ struct YOLODecoder {
         array: MLMultiArray,
         gridWidth: Int,
         gridHeight: Int,
-        anchorMask: [Int]
+        anchorMask: [Int],
+        settings: DecoderSettings
     ) -> [CardDetection] {
         var result: [CardDetection] = []
         let valuesPerAnchor = 85
@@ -55,7 +62,7 @@ struct YOLODecoder {
                     let objectness = sigmoid(value(
                         array, strides: strides, base + 4, y, x
                     ))
-                    guard objectness >= scoreThreshold else { continue }
+                    guard objectness >= settings.scoreThreshold else { continue }
                     var bestClass = 0
                     var bestProbability = 0.0
                     for classIndex in 0..<min(labels.count, 80) {
@@ -69,11 +76,11 @@ struct YOLODecoder {
                         }
                     }
                     let score = objectness * bestProbability
-                    guard score >= scoreThreshold else { continue }
+                    guard score >= settings.scoreThreshold else { continue }
                     let rect = box(
                         array, strides: strides, base: base, x: x, y: y,
                         gridWidth: gridWidth, gridHeight: gridHeight,
-                        anchor: anchor
+                        anchor: anchor, scaleXY: settings.scaleXY
                     )
                     guard !rect.isNull, rect.width > 0, rect.height > 0 else {
                         continue
@@ -91,3 +98,4 @@ struct YOLODecoder {
         }
         return result
     }
+}

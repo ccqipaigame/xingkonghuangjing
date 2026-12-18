@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var viewModel = RecognitionViewModel()
+    @State private var showCalibration = false
 
     var body: some View {
         ZStack {
@@ -12,6 +13,19 @@ struct ContentView: View {
             .allowsHitTesting(false)
 
             VStack(spacing: 12) {
+                HStack {
+                    Spacer()
+                    Button {
+                        showCalibration.toggle()
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.title2)
+                            .padding(10)
+                            .background(.black.opacity(0.6), in: Circle())
+                            .foregroundStyle(.white)
+                    }
+                }
+                if showCalibration { calibrationPanel }
                 Spacer()
                 diagnostics
             }
@@ -19,6 +33,48 @@ struct ContentView: View {
         }
         .onAppear { viewModel.start() }
         .onDisappear { viewModel.stop() }
+    }
+
+    private var calibrationPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("实时校准").font(.headline)
+
+            slider("置信度", value: $viewModel.settings.scoreThreshold,
+                   range: 0.05...0.90, format: "%.2f")
+            slider("NMS IoU", value: $viewModel.settings.iouThreshold,
+                   range: 0.20...0.80, format: "%.2f")
+            slider("scaleXY", value: $viewModel.settings.scaleXY,
+                   range: 1.00...1.30, format: "%.2f")
+
+            Toggle("细格 anchor 用 [0,1,2]",
+                   isOn: $viewModel.settings.useZeroBasedFineMask)
+
+            Stepper(
+                "推理间隔：每 \(viewModel.settings.frameStride) 帧",
+                value: $viewModel.settings.frameStride,
+                in: 1...10
+            )
+
+            Button("恢复默认值") { viewModel.settings = DecoderSettings() }
+                .buttonStyle(.bordered)
+        }
+        .font(.subheadline)
+        .foregroundStyle(.white)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func slider(
+        _ title: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double>,
+        format: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(title)：\(String(format: format, value.wrappedValue))")
+            Slider(value: value, in: range)
+        }
     }
 
     private var diagnostics: some View {

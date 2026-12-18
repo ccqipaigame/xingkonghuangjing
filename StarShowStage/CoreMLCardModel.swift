@@ -38,7 +38,10 @@ final class CoreMLCardModel {
         decoder = YOLODecoder(labels: try CardLabelStore.load())
     }
 
-    func predict(pixelBuffer: CVPixelBuffer) throws -> ModelPrediction {
+    func predict(
+        pixelBuffer: CVPixelBuffer,
+        settings: DecoderSettings
+    ) throws -> ModelPrediction {
         let input = try resizedCenterCrop(from: pixelBuffer)
         let provider = try MLDictionaryFeatureProvider(dictionary: [
             "x_3": MLFeatureValue(pixelBuffer: input)
@@ -69,7 +72,7 @@ final class CoreMLCardModel {
         }
         return ModelPrediction(
             summaries: summaries,
-            detections: decoder.decode(outputs: arrays)
+            detections: decoder.decode(outputs: arrays, settings: settings)
         )
     }
 
