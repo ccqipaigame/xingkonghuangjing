@@ -25,18 +25,43 @@ final class CoreMLCardModel {
 
     init(resourceName: String = "ALLM") throws {
         let bundle = Bundle.main
-        let url = bundle.url(forResource: resourceName, withExtension: "mlmodelc")
-            ?? bundle.url(
-                forResource: resourceName,
-                withExtension: "mlmodelc",
-                subdirectory: "Models"
-            )
-        guard let url else { throw ModelError.resourceMissing(resourceName) }
+        let resourcePath = bundle.resourcePath ?? "nil"
+        print("[StarShow] resourcePath=\(resourcePath)")
+        if let items = try? FileManager.default.contentsOfDirectory(
+            atPath: bundle.resourcePath ?? ""
+        ) {
+            print("[StarShow] bundle top-level items=\(items.sorted())")
+        } else {
+            print("[StarShow] 无法列出 bundle 目录")
+        }
+
+        let rootURL = bundle.url(
+            forResource: resourceName, withExtension: "mlmodelc"
+        )
+        let modelsURL = bundle.url(
+            forResource: resourceName,
+            withExtension: "mlmodelc",
+            subdirectory: "Models"
+        )
+        print("[StarShow] rootURL=\(String(describing: rootURL?.path))")
+        print("[StarShow] modelsURL=\(String(describing: modelsURL?.path))")
+
+        guard let url = rootURL ?? modelsURL else {
+            print("[StarShow] 未找到 \(resourceName).mlmodelc")
+            throw ModelError.resourceMissing(resourceName)
+        }
+        print("[StarShow] 载入模型：\(url.path)")
 
         let configuration = MLModelConfiguration()
         configuration.computeUnits = .all
-        model = try MLModel(contentsOf: url, configuration: configuration)
+        do {
+            model = try MLModel(contentsOf: url, configuration: configuration)
+        } catch {
+            print("[StarShow] MLModel 载入失败：\(error)")
+            throw error
+        }
         decoder = YOLODecoder(labels: try CardLabelStore.load())
+        print("[StarShow] 模型与类别加载完成")
     }
 
     func predict(
