@@ -64,16 +64,19 @@ final class RecognitionViewModel: ObservableObject {
                 let prediction = try detector.predict(
                     pixelBuffer: buffer, settings: snapshot
                 )
-                DispatchQueue.main.async {
+                DispatchQueue.main.async { [weak self] in
                     guard let self else { return }
-                    summaries = prediction.summaries
-                    detections = prediction.detections
-                    if !isPaused {
-                        sequence = sequenceTracker.ingest(prediction.detections)
+                    self.summaries = prediction.summaries
+                    self.detections = prediction.detections
+                    if !self.isPaused {
+                        self.sequence = self.sequenceTracker.ingest(
+                            prediction.detections
+                        )
                     }
-                    status = isPaused
+                    self.status = self.isPaused
                         ? "已暂停记录，仍显示实时检测"
-                        : "已记录 \(sequence.count) 张，当前候选 \(detections.count) 个"
+                        : "已记录 \(self.sequence.count) 张，"
+                            + "当前候选 \(self.detections.count) 个"
                 }
             } catch {
                 DispatchQueue.main.async {

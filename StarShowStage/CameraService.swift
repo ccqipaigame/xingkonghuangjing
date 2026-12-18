@@ -33,11 +33,11 @@ final class CameraService: NSObject, ObservableObject {
     private func configureAndStart() {
         sessionQueue.async { [weak self] in
             guard let self else { return }
-            if !configured {
-                do { try configureSession() } catch { return }
-                configured = true
+            if !self.configured {
+                do { try self.configureSession() } catch { return }
+                self.configured = true
             }
-            if !session.isRunning { session.startRunning() }
+            if !self.session.isRunning { self.session.startRunning() }
         }
     }
 
