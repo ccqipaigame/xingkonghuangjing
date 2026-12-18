@@ -12,7 +12,6 @@ targets:
     platform: iOS
     sources:
       - path: StarShowStage
-    resources:
       - path: Resources
         type: folder
     settings:
