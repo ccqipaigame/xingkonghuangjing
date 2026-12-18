@@ -12,8 +12,8 @@ targets:
     platform: iOS
     sources:
       - path: StarShowStage
-      - path: Resources
-        type: folder
+      - path: Resources/ALLM.mlmodelc
+      - path: Resources/candidate_class_map.json
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.local.StarShowStage
