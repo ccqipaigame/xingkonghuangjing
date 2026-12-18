@@ -6,5 +6,5 @@ build/
 *.xcodeproj/xcuserdata/
 *.xcuserstate
 
-# Third-party compiled model weights are local-only
-Resources/Models/*.mlmodelc/
+# Third-party compiled model weights are local-only (any location)
+*.mlmodelc/

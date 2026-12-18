@@ -26,8 +26,10 @@
   - `candidate_class_map.json`：54 张牌候选映射
   - `README.md`：已确认信息与限制
 - App 当前只用 `ALLM.mlmodelc`。
-- 公开仓库通过 `.gitignore` 排除 `Resources/Models/*.mlmodelc/`。
-- Mac 构建前需手动放置模型到：`Resources/Models/ALLM.mlmodelc`（也兼容 `Resources/ALLM.mlmodelc`，代码两处都查找）。
+- 公开仓库通过 `.gitignore` 排除所有 `*.mlmodelc/`（任意位置）。
+- Mac 构建前需手动放置模型到：`Resources/ALLM.mlmodelc`。`project.yml` 用 `type: folder`
+  把它作为文件夹引用整包打进 App（否则 `.mlmodelc` 会被拆散导致运行时 `resourceMissing`）。
+  代码同时兼容 `Resources/Models/ALLM.mlmodelc`，但工程资源引用指向 `Resources/ALLM.mlmodelc`。
 
 ### ALLM 模型接口（已核对）
 

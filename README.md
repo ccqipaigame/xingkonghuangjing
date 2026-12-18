@@ -28,7 +28,7 @@
 ## 在 Mac 上生成工程
 
 1. 将本地取得并获准使用的 `ALLM.mlmodelc` 复制到
-   `Resources/Models/ALLM.mlmodelc`。模型权重不会提交到公开仓库。
+   `Resources/ALLM.mlmodelc`（工程按此路径作为文件夹引用整包打包）。模型权重不会提交到公开仓库。
 2. 安装 Xcode 及 XcodeGen。
 3. 在本目录运行 `xcodegen generate`。
 4. 打开生成的 `StarShowStage.xcodeproj`。
