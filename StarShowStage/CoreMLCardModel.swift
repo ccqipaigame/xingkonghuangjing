@@ -50,12 +50,12 @@ final class CoreMLCardModel {
             "x_3": MLFeatureValue(pixelBuffer: input)
         ])
         let result = try model.prediction(from: provider)
-        let arrays = Dictionary(uniqueKeysWithValues: result.featureNames.compactMap { name in
-            guard let array = result.featureValue(for: name)?.multiArrayValue else {
-                return nil
+        var arrays: [String: MLMultiArray] = [:]
+        for name in result.featureNames {
+            if let array = result.featureValue(for: name)?.multiArrayValue {
+                arrays[name] = array
             }
-            return (name, array)
-        })
+        }
 
         let summaries = arrays.keys.sorted().compactMap { name -> TensorSummary? in
             guard let array = arrays[name] else { return nil }
