@@ -35,18 +35,23 @@ final class CoreMLCardModel {
             print("[StarShow] 无法列出 bundle 目录")
         }
 
-        let rootURL = bundle.url(
-            forResource: resourceName, withExtension: "mlmodelc"
-        )
-        let modelsURL = bundle.url(
-            forResource: resourceName,
-            withExtension: "mlmodelc",
-            subdirectory: "Models"
-        )
-        print("[StarShow] rootURL=\(String(describing: rootURL?.path))")
-        print("[StarShow] modelsURL=\(String(describing: modelsURL?.path))")
+        let searchDirs: [String?] = [nil, "Resources", "Models", "Resources/Models"]
+        var found: URL?
+        for dir in searchDirs {
+            let candidate = bundle.url(
+                forResource: resourceName,
+                withExtension: "mlmodelc",
+                subdirectory: dir
+            )
+            print("[StarShow] 查找 subdir=\(dir ?? "<root>") -> "
+                + "\(String(describing: candidate?.path))")
+            if let candidate {
+                found = candidate
+                break
+            }
+        }
 
-        guard let url = rootURL ?? modelsURL else {
+        guard let url = found else {
             print("[StarShow] 未找到 \(resourceName).mlmodelc")
             throw ModelError.resourceMissing(resourceName)
         }

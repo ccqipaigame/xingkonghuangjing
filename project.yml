@@ -13,8 +13,7 @@ targets:
     sources:
       - path: StarShowStage
     resources:
-      - path: Resources/candidate_class_map.json
-      - path: Resources/ALLM.mlmodelc
+      - path: Resources
         type: folder
     settings:
       base:
