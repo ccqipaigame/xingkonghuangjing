@@ -71,6 +71,9 @@ struct ContentView: View {
                 in: 1...3
             )
 
+            slider("直接记录置信度", value: $viewModel.settings.instantScore,
+                   range: 0.30...0.99, format: "%.2f")
+
             Toggle("高速快门（减少拖影）",
                    isOn: $viewModel.settings.fastShutter)
 
@@ -122,14 +125,15 @@ struct ContentView: View {
         ScrollView(.horizontal, showsIndicators: true) {
             HStack(spacing: 8) {
                 if viewModel.sequence.isEmpty {
-                    Text("弹洗后，确认两帧的牌会依次出现在这里")
+                    Text("识别到的牌会依次出现在这里")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(Array(viewModel.sequence.enumerated()), id: \.element.id) { item in
                     VStack(spacing: 2) {
                         Text("\(item.offset + 1)").font(.caption2)
                         Text(item.element.displayName).font(.headline)
-                        Text(item.element.internalCode).font(.caption2)
+                        Text(String(format: "%.2f", item.element.confidence))
+                            .font(.caption2)
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)

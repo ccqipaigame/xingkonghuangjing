@@ -21,7 +21,8 @@ struct SequenceTracker {
 
     mutating func ingest(
         _ detections: [CardDetection],
-        requiredHits: Int
+        requiredHits: Int,
+        instantScore: Double
     ) -> [SequenceCard] {
         var best: [String: CardDetection] = [:]
         for detection in detections {
@@ -48,7 +49,9 @@ struct SequenceTracker {
             misses[code] = nil
             let count = (hits[code] ?? 0) + 1
             hits[code] = count
-            guard count >= needed, !recorded.contains(code) else { continue }
+            let confirmed = count >= needed
+                || detection.confidence >= instantScore
+            guard confirmed, !recorded.contains(code) else { continue }
             recorded.insert(code)
             cards.append(.init(
                 internalCode: code,

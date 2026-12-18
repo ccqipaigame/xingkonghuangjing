@@ -74,7 +74,8 @@ final class RecognitionViewModel: ObservableObject {
                     if !self.isPaused {
                         self.sequence = self.sequenceTracker.ingest(
                             prediction.detections,
-                            requiredHits: snapshot.requiredHits
+                            requiredHits: snapshot.requiredHits,
+                            instantScore: snapshot.instantScore
                         )
                     }
                     self.status = self.isPaused

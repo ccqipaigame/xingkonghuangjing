@@ -35,8 +35,13 @@ struct DecoderSettings: Equatable {
     var frameStride: Int = 1
     /// ROI rotation for vertical vs horizontal riffle.
     var inputRotation: InputRotation = .none
-    /// Consecutive inferences a card must appear in before it is recorded.
-    var requiredHits: Int = 1
+    /// Consecutive inferences a card must appear in before it is recorded,
+    /// unless a single detection already reaches `instantScore`.
+    var requiredHits: Int = 2
+    /// A detection at or above this score is recorded from one frame, so a
+    /// sharp frame in a normal-speed riffle is not lost. Lower scores must
+    /// repeat for `requiredHits` frames, which filters background noise.
+    var instantScore: Double = 0.70
     /// Cap the exposure time to cut motion blur on fast-moving cards.
     var fastShutter: Bool = true
 }
