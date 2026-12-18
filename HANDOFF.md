@@ -62,9 +62,15 @@
 - NMS IoU：`0.45`
 - `scaleXY`：`1.05`
 - 细格 `12×12` anchor mask：开关控制 `[1,2,3]`（默认）或 `[0,1,2]`
-- 推理帧间隔：每 `4` 帧一次
+- 推理帧间隔：每 `1` 帧一次（正常速度弹洗必须逐帧；每张牌只出现几十毫秒）
+- 确认帧数：`1`（命中 1 次即记录，兼顾正常速度；可调到 2~3 更稳但更易漏）
+- 高速快门：`开`（限制最长曝光，减少运动拖影）
 - 弹洗方向：`竖向0° / 横向90° / 180° / 横向270°`（见 `InputRotation`）
 - 面板可一键“恢复默认值”；真机即调即看，无需重编译。
+
+相机：`CameraService` 优先选 720p 60fps 格式并限制最长曝光（`fastShutterDuration` 1/250s）。
+`SequenceTracker` 现在记录每帧所有检测到的牌（不止置信度最高那张），用 hits/misses 计数去重，
+适配正常速度弹洗中一帧出现多张字角的情况。
 
 弹洗方向实现：`CoreMLCardModel.resizedCenterCrop` 用 `CIImage.oriented` 旋转 ROI 后送模型；
 `ContentView.displayRect` 做逆旋转把检测框映射回正立 ROI。横向弹洗时若识别正确但框朝向不对，

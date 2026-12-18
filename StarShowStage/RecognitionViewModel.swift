@@ -15,6 +15,9 @@ final class RecognitionViewModel: ObservableObject {
             stateLock.lock()
             lockedSettings = settings
             stateLock.unlock()
+            if settings.fastShutter != oldValue.fastShutter {
+                camera.setFastShutter(settings.fastShutter)
+            }
         }
     }
 
@@ -70,7 +73,8 @@ final class RecognitionViewModel: ObservableObject {
                     self.detections = prediction.detections
                     if !self.isPaused {
                         self.sequence = self.sequenceTracker.ingest(
-                            prediction.detections
+                            prediction.detections,
+                            requiredHits: snapshot.requiredHits
                         )
                     }
                     self.status = self.isPaused

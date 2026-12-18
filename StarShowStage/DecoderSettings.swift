@@ -30,8 +30,13 @@ struct DecoderSettings: Equatable {
     var scaleXY: Double = 1.05
     /// Fine (12x12) grid anchor mask. `false` => [1,2,3], `true` => [0,1,2].
     var useZeroBasedFineMask: Bool = false
-    /// Run inference once every N camera frames.
-    var frameStride: Int = 4
+    /// Run inference once every N camera frames. 1 = every frame, which a
+    /// normal-speed riffle needs because each card is visible only briefly.
+    var frameStride: Int = 1
     /// ROI rotation for vertical vs horizontal riffle.
     var inputRotation: InputRotation = .none
+    /// Consecutive inferences a card must appear in before it is recorded.
+    var requiredHits: Int = 1
+    /// Cap the exposure time to cut motion blur on fast-moving cards.
+    var fastShutter: Bool = true
 }

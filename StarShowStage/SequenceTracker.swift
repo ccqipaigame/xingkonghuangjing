@@ -7,46 +7,53 @@ struct SequenceCard: Identifiable, Equatable {
     let confidence: Double
 }
 
+/// Turns per-frame detections into an ordered, de-duplicated card sequence.
+/// Every card seen in a frame is tracked, not only the most confident one, so
+/// two corners visible in the same frame during a fast riffle are both kept.
 struct SequenceTracker {
     private(set) var cards: [SequenceCard] = []
 
-    private var candidateCode: String?
-    private var candidateName = ""
-    private var candidateConfidence = 0.0
-    private var consecutiveHits = 0
-    private var missingFrames = 0
+    private var hits: [String: Int] = [:]
+    private var misses: [String: Int] = [:]
+    private var recorded: Set<String> = []
 
-    private let requiredHits = 2
     private let resetAfterMissingFrames = 2
 
-    mutating func ingest(_ detections: [CardDetection]) -> [SequenceCard] {
-        guard let best = detections.max(by: { $0.confidence < $1.confidence }) else {
-            missingFrames += 1
-            if missingFrames >= resetAfterMissingFrames { resetCandidate() }
-            return cards
-        }
-
-        missingFrames = 0
-        if candidateCode == best.internalCode {
-            consecutiveHits += 1
-            if best.confidence > candidateConfidence {
-                candidateConfidence = best.confidence
+    mutating func ingest(
+        _ detections: [CardDetection],
+        requiredHits: Int
+    ) -> [SequenceCard] {
+        var best: [String: CardDetection] = [:]
+        for detection in detections {
+            if let existing = best[detection.internalCode],
+               existing.confidence >= detection.confidence {
+                continue
             }
-        } else {
-            candidateCode = best.internalCode
-            candidateName = best.displayName
-            candidateConfidence = best.confidence
-            consecutiveHits = 1
+            best[detection.internalCode] = detection
         }
 
-        guard consecutiveHits >= requiredHits, let code = candidateCode else {
-            return cards
+        for code in Array(hits.keys) where best[code] == nil {
+            let missed = (misses[code] ?? 0) + 1
+            if missed >= resetAfterMissingFrames {
+                hits[code] = nil
+                misses[code] = nil
+            } else {
+                misses[code] = missed
+            }
         }
-        if !cards.contains(where: { $0.internalCode == code }) {
+
+        let needed = max(1, requiredHits)
+        for detection in best.values.sorted(by: { $0.confidence > $1.confidence }) {
+            let code = detection.internalCode
+            misses[code] = nil
+            let count = (hits[code] ?? 0) + 1
+            hits[code] = count
+            guard count >= needed, !recorded.contains(code) else { continue }
+            recorded.insert(code)
             cards.append(.init(
                 internalCode: code,
-                displayName: candidateName,
-                confidence: candidateConfidence
+                displayName: detection.displayName,
+                confidence: detection.confidence
             ))
         }
         return cards
@@ -54,23 +61,24 @@ struct SequenceTracker {
 
     mutating func clear() {
         cards.removeAll()
-        resetCandidate()
+        recorded.removeAll()
+        resetCandidates()
     }
 
     mutating func removeLast() {
-        if !cards.isEmpty { cards.removeLast() }
-        resetCandidate()
+        if let last = cards.popLast() {
+            recorded.remove(last.internalCode)
+        }
+        resetCandidates()
     }
 
     mutating func reverse() {
         cards.reverse()
-        resetCandidate()
+        resetCandidates()
     }
 
-    private mutating func resetCandidate() {
-        candidateCode = nil
-        candidateName = ""
-        candidateConfidence = 0
-        consecutiveHits = 0
+    private mutating func resetCandidates() {
+        hits.removeAll()
+        misses.removeAll()
     }
 }

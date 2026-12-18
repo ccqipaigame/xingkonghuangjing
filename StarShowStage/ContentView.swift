@@ -65,6 +65,15 @@ struct ContentView: View {
                 in: 1...10
             )
 
+            Stepper(
+                "确认帧数：\(viewModel.settings.requiredHits)",
+                value: $viewModel.settings.requiredHits,
+                in: 1...3
+            )
+
+            Toggle("高速快门（减少拖影）",
+                   isOn: $viewModel.settings.fastShutter)
+
             Button("恢复默认值") { viewModel.settings = DecoderSettings() }
                 .buttonStyle(.bordered)
         }
