@@ -46,6 +46,16 @@ struct ContentView: View {
             slider("scaleXY", value: $viewModel.settings.scaleXY,
                    range: 1.00...1.30, format: "%.2f")
 
+            VStack(alignment: .leading, spacing: 2) {
+                Text("弹洗方向")
+                Picker("弹洗方向", selection: $viewModel.settings.inputRotation) {
+                    ForEach(InputRotation.allCases) { rotation in
+                        Text(rotation.label).tag(rotation)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+
             Toggle("细格 anchor 用 [0,1,2]",
                    isOn: $viewModel.settings.useZeroBasedFineMask)
 
@@ -144,6 +154,32 @@ struct ContentView: View {
         shape.map(String.init).joined(separator: "×")
     }
 
+    /// Map a detection rect from rotated model space back to the upright ROI
+    /// for overlay, using the inverse of the applied input rotation.
+    private func displayRect(_ rect: CGRect, rotation: InputRotation) -> CGRect {
+        switch rotation {
+        case .none:
+            return rect
+        case .cw90:
+            return mapRect(rect) { CGPoint(x: $0.y, y: 1 - $0.x) }
+        case .rot180:
+            return mapRect(rect) { CGPoint(x: 1 - $0.x, y: 1 - $0.y) }
+        case .cw270:
+            return mapRect(rect) { CGPoint(x: 1 - $0.y, y: $0.x) }
+        }
+    }
+
+    private func mapRect(_ rect: CGRect, _ transform: (CGPoint) -> CGPoint) -> CGRect {
+        let a = transform(CGPoint(x: rect.minX, y: rect.minY))
+        let b = transform(CGPoint(x: rect.maxX, y: rect.maxY))
+        return CGRect(
+            x: min(a.x, b.x),
+            y: min(a.y, b.y),
+            width: abs(b.x - a.x),
+            height: abs(b.y - a.y)
+        )
+    }
+
     private func detectionOverlay(in size: CGSize) -> some View {
         let side = size.width * 0.62
         let origin = CGPoint(
@@ -157,7 +193,10 @@ struct ContentView: View {
                 .position(x: size.width / 2, y: size.height * 0.42)
 
             ForEach(viewModel.detections) { detection in
-                let rect = detection.normalizedRect
+                let rect = displayRect(
+                    detection.normalizedRect,
+                    rotation: viewModel.settings.inputRotation
+                )
                 let box = CGRect(
                     x: origin.x + rect.minX * side,
                     y: origin.y + rect.minY * side,

@@ -2,6 +2,7 @@ import CoreImage
 import CoreML
 import CoreVideo
 import Foundation
+import ImageIO
 
 struct TensorSummary: Identifiable {
     let name: String
@@ -42,7 +43,9 @@ final class CoreMLCardModel {
         pixelBuffer: CVPixelBuffer,
         settings: DecoderSettings
     ) throws -> ModelPrediction {
-        let input = try resizedCenterCrop(from: pixelBuffer)
+        let input = try resizedCenterCrop(
+            from: pixelBuffer, rotation: settings.inputRotation
+        )
         let provider = try MLDictionaryFeatureProvider(dictionary: [
             "x_3": MLFeatureValue(pixelBuffer: input)
         ])
@@ -76,7 +79,10 @@ final class CoreMLCardModel {
         )
     }
 
-    private func resizedCenterCrop(from source: CVPixelBuffer) throws -> CVPixelBuffer {
+    private func resizedCenterCrop(
+        from source: CVPixelBuffer,
+        rotation: InputRotation
+    ) throws -> CVPixelBuffer {
         var output: CVPixelBuffer?
         let attributes = [
             kCVPixelBufferCGImageCompatibilityKey: true,
@@ -92,6 +98,7 @@ final class CoreMLCardModel {
         }
 
         let image = CIImage(cvPixelBuffer: source)
+            .oriented(orientation(for: rotation))
         let side = min(image.extent.width, image.extent.height)
         let crop = CGRect(
             x: image.extent.midX - side / 2,
@@ -108,6 +115,17 @@ final class CoreMLCardModel {
             x: 0, y: 0, width: inputSize, height: inputSize
         ), colorSpace: CGColorSpaceCreateDeviceRGB())
         return output
+    }
+
+    private func orientation(
+        for rotation: InputRotation
+    ) -> CGImagePropertyOrientation {
+        switch rotation {
+        case .none: return .up
+        case .cw90: return .right
+        case .rot180: return .down
+        case .cw270: return .left
+        }
     }
 }
 
